@@ -78,6 +78,42 @@ On later launches, Omnix checks the distribution repository’s latest stable re
 
 Set the same version in `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json` before building.
 
+### Verify release assets
+
+Download the release assets and `SHA256SUMS.txt` into the same local directory. Check the filenames in the directory:
+
+```sh
+ls -1
+```
+
+Compare the filenames and SHA-256 digests against the checksum manifest:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+On macOS, use:
+
+```sh
+shasum -a 256 -c SHA256SUMS.txt
+```
+
+Each filename in the manifest must match the corresponding downloaded file exactly. For example, a valid verification looks like:
+
+```text
+omnix-macos-arm64.dmg: OK
+omnix-android-debug.apk: OK
+```
+
+If an asset is missing or renamed, verification fails. For example, if `omnix-android-debug.apk` is renamed to `omnix-android-debug-renamed.apk`, the result includes:
+
+```text
+sha256sum: omnix-android-debug.apk: No such file or directory
+sha256sum: WARNING: 1 listed file could not be read
+```
+
+Do not distribute a release until all listed assets pass verification.
+
 ### Android updates from GitHub
 
 For a production APK, supply an existing release keystore through `OMNIX_ANDROID_KEYSTORE` (absolute path), `OMNIX_ANDROID_STORE_PASSWORD`, `OMNIX_ANDROID_KEY_ALIAS`, and `OMNIX_ANDROID_KEY_PASSWORD`. Use the same release key and package ID for every update. Set `OMNIX_ANDROID_VERSION_CODE` to an integer higher than the preceding release.
